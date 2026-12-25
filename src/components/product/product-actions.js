@@ -53,6 +53,8 @@ export function ProductActions({ product, compact = false }) {
     // Add to cart and go to checkout
     if (!inCart) addItem(id);
     setBuying(true);
+    // allow cart state to flush before navigating
+    await new Promise((resolve) => setTimeout(resolve, 0));
     router.push("/checkout");
   };
 
