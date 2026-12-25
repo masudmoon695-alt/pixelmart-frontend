@@ -1,134 +1,121 @@
-# PixelMart (Frontend)
+# 🛍️ PixelMart
 
-PixelMart is a multi-vendor marketplace for digital products. Creators can publish digital assets, admins review submissions, and buyers can purchase, download, and review products.
+**A multi-vendor marketplace for digital products.** Creators sell templates, UI kits, source code, graphics and e-books; customers discover, buy and securely download them.
 
-This repository contains the **Next.js frontend (client)** only. The backend is a separate Express API.
+🔗 **[Live Site](https://pixelmart-frontend-drab.vercel.app)** · [Client Repo](https://github.com/masudmoon695-alt/pixelmart-frontend) · [Server Repo](https://github.com/masudmoon695-alt/pixelmart-backend) · [API](https://pixelmart-backend-tau.vercel.app)
 
-## Live URL
+---
 
+<<<<<<< HEAD
 - Frontend: https://pixelmart-frontend-drab.vercel.app/
 - Backend API: https://pixelmart-backend.vercel.app/
+=======
+## ✨ Key features
+>>>>>>> d8d4cd335420c3c18e93064eb05110011b9c04c8
 
-## Key Features
+**Shoppers**
+- Search, filter, sort and paginate products, all processed on the server
+- Product details with verified-buyer reviews
+- Cart, Stripe checkout and protected downloads
+- AI-powered product recommendations
 
-- **Public marketplace**
-  - Landing page with hero search, featured/trending/recent products, creators, reviews, and "How it works"
-  - Explore products with URL-based search, filters, sorting, and pagination
-  - Product details page with previews, seller info, reviews, and purchase actions
-  - Seller public profile page
-- **Authentication (Better Auth client)**
-  - Email/password register & login
-  - Google social login
-  - Session-aware protected routes with safe callback redirect
-  - Blocked/expired session handling
-- **Buyer experience**
-  - Cart (localStorage) + checkout summary from backend
-  - Stripe Checkout redirect
-  - Payment success/failed/cancelled handling
-  - Buyer dashboard: overview, purchases, purchase details with download access, reviews, profile
-- **Seller experience**
-  - Seller application flow (pending/approved/rejected states)
-  - Seller dashboard: overview, products CRUD UI, sales, earnings, reviews, profile
-  - Product creation/edit with signed Cloudinary image uploads and signed product file uploads (ZIP/PDF)
-- **Admin experience**
-  - Admin dashboard overview
-  - Manage users (role change/block/unblock)
-  - Review seller applications (approve/reject with reason)
-  - Review products (approve/reject/archive/delete)
-  - View orders and payments (filter/search; no manual mark-as-paid)
-  - Moderate reviews and manage categories
-- **AI recommendations**
-  - Explore page "Need help choosing?" panel that posts to `/api/ai/recommendations` and shows suggested products with reasons
-- **UI/UX**
-  - Responsive layout (mobile/tablet/desktop)
-  - Loading, empty, and error states across data views
-  - Consistent PixelMart design system (Bricolage Grotesque + Figtree, calm asset-shelf theme)
+**Accounts**
+- Email/password and Google sign-in
+- Sessions that survive page reloads
+- Seller applications with Pending, Approved and Rejected status
 
-## Tech Stack / NPM Packages
+**Dashboards**
 
-- **Next.js 15 (App Router)** + **React 19**
-- **Tailwind CSS v4** (via `@tailwindcss/postcss`)
-- **Better Auth** (`better-auth`) client integration
-- **Lucide React** (`lucide-react`) icons
-- **Sonner** (`sonner`) toast notifications
-- **Recharts** (`recharts`) (installed for dashboard charts)
-- **Motion** (`motion`) (installed for animations)
-- Utility: `clsx`, `tailwind-merge`, `class-variance-authority`
+| Role | What they can do |
+|---|---|
+| Buyer | Track purchases, download products, manage reviews and profile |
+| Seller | Add and manage products, view sales, earnings and charts |
+| Admin | Manage users, sellers, products, orders, payments and reviews |
 
-## Project Structure
+## 🧰 Built with
 
-```text
-src/
-  app/
-    (public)/        # Public pages (home, products, seller profile, etc.)
-    (auth)/          # Login/Register
-    (protected)/     # Profile, checkout, payment result pages
-    dashboard/       # Buyer/Seller/Admin dashboards
-  components/        # UI, layout, product, dashboard, shared components
-  hooks/             # useAuth, useCart
-  lib/               # api client, auth client, format/validators, constants
+| Package | Used for |
+|---|---|
+| `next`, `react`, `react-dom` | App Router frontend |
+| `tailwindcss`, `@tailwindcss/postcss` | Styling |
+| `better-auth` | Authentication client |
+| `motion` | Animations |
+| `recharts` | Dashboard charts |
+| `sonner` | Toast notifications |
+| `lucide-react` | Icons |
+
+## 🚀 Run locally
+
+Start the [server](https://github.com/masudmoon695-alt/pixelmart-backend) first.
+
+```bash
+git clone https://github.com/masudmoon695-alt/pixelmart-frontend.git
+cd pixelmart-frontend
+npm install
+npm run dev
 ```
 
-## Setup (Local Development)
-
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-2. **Create environment file**
-   ```bash
-   cp .env.example .env.local
-   ```
-   (On Windows PowerShell, copy the file manually if needed.)
-
-3. **Fill in `.env.local` values** (see below)
-
-4. **Run the development server**
-   ```bash
-   npm run dev
-   ```
-
-5. Open `http://localhost:3000`
-
-## Environment Variables
-
-Create a `.env.local` file in the frontend root:
+Create `.env.local`, then open http://localhost:3000.
 
 ```env
-# Backend base URL (Express server). Used by Next.js rewrite and server-side fetches.
 API_URL=http://localhost:5000
-
-# Public app URL (used for metadata/auth baseURL fallback)
 NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_IMGBB_API_KEY=your_key
 ```
 
-### Notes
-- Browser API requests use relative `/api/*` and are proxied to `${API_URL}/api/*` via `next.config.mjs` rewrites.
-- `NEXT_PUBLIC_*` variables are exposed to the browser. Do not put secrets there.
-- Profile and product images use backend-signed Cloudinary uploads. Configure Cloudinary credentials in the backend `.env`; do not add them to frontend environment variables.
-- The backend is responsible for auth/business logic/DB/role enforcement.
+## 🏗️ How it connects
 
-## Scripts
+`Browser → Next.js → /api rewrite → Express → MongoDB`
 
-- `npm run dev` — start development server
-- `npm run build` — production build
-- `npm run start` — start production server
-- `npm run lint` — lint (if configured)
+API calls go through the site's own domain, so login cookies stay first-party.
 
-## Deployment (Vercel)
+## 🗺️ Pages
 
-1. Push this frontend repo to GitHub
-2. Import into Vercel
-3. Add environment variables in Vercel project settings:
-   - `API_URL`
-   - `NEXT_PUBLIC_APP_URL`
-4. Deploy
+| Area | Routes |
+|---|---|
+| Public | `/`, `/products`, `/products/[slug]`, `/become-a-seller`, `/about`, `/contact`, `/privacy-policy`, `/terms` |
+| Auth | `/login`, `/register` |
+| Protected | `/profile`, `/checkout`, `/payment/success`, `/payment/failed`, `/payment/cancelled`, `/unauthorized` |
+| Buyer | `/dashboard/buyer`, `/purchases`, `/reviews`, `/profile` |
+| Seller | `/dashboard/seller`, `/products`, `/products/add`, `/sales`, `/earnings`, `/reviews`, `/profile` |
+| Admin | `/dashboard/admin`, `/users`, `/sellers`, `/products`, `/orders`, `/payments`, `/reviews` |
 
-## Backend API (separate repo)
+Dashboard sub-routes follow their role's base path.
 
-This frontend expects the backend routes described in the project spec (public products/categories/sellers, auth session, buyer checkout/orders, seller product management, admin moderation, and AI recommendations). Make sure CORS/cookies are configured on the backend for the deployed frontend domain.
+## 🔄 How it works
 
-## License
+**Buying**
+1. Browse or search for a product.
+2. Add it to the cart and sign in.
+3. Pay on Stripe's secure checkout page.
+4. The server verifies the payment.
+5. Download the product and leave a review.
 
-This project is for educational/assignment use unless a license is added.
+**Selling**
+1. Register, which creates a Buyer account.
+2. Apply from **Become a Seller**.
+3. An admin approves the application.
+4. Submit products for review.
+5. Track sales and earnings once they are approved.
+
+## 🔒 Security
+- Dashboard data is authorised by the server, not only hidden in the interface
+- Card details are entered on Stripe and never touch this app
+- Secrets stay in server environment variables
+- Only `NEXT_PUBLIC_*` values are visible in the browser
+
+## ☁️ Deployment
+1. Deploy the server to Vercel first.
+2. Import this repository and add the environment variables.
+3. Set the server's `CLIENT_URL` and `BETTER_AUTH_URL` to this site's URL.
+4. Add `<site URL>/api/auth/callback/google` to Google's authorised redirect URIs.
+5. Redeploy after changing any variable.
+
+## 🛠️ Troubleshooting
+
+| Problem | Check |
+|---|---|
+| `/api/*` returns 404 | `API_URL` is correct and the site was redeployed |
+| `redirect_uri_mismatch` | The Google redirect URI matches exactly |
+| Page loads without styles locally | Stop the server, delete the `.next` folders and restart |
+| Images do not load | The image host is allowed in `next.config.mjs` |
