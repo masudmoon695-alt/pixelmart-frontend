@@ -51,10 +51,16 @@ export function ProductActions({ product, compact = false }) {
       return;
     }
     // Add to cart and go to checkout
-    if (!inCart) addItem(id);
+    if (!inCart) {
+      addItem(id);
+      try {
+        const raw = window.localStorage.getItem("pixelmart_cart");
+        const parsed = raw ? JSON.parse(raw) : [];
+        const next = Array.isArray(parsed) && !parsed.includes(id) ? [...parsed, id] : (Array.isArray(parsed) ? parsed : [id]);
+        window.localStorage.setItem("pixelmart_cart", JSON.stringify(next));
+      } catch {}
+    }
     setBuying(true);
-    // allow cart state to flush before navigating
-    await new Promise((resolve) => setTimeout(resolve, 0));
     router.push("/checkout");
   };
 
