@@ -100,7 +100,7 @@ function ProductDetail() {
               <dl className="space-y-3 text-sm">
                 <div className="flex justify-between gap-4"><dt className="text-[var(--muted)]">Price</dt><dd className="font-medium text-[var(--ink)]">{formatCents(product.discountPrice ?? product.price ?? 0)}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-[var(--muted)]">Sales</dt><dd className="font-medium text-[var(--ink)]">{product.salesCount ?? product.totalSales ?? 0}</dd></div>
-                <div className="flex justify-between gap-4"><dt className="text-[var(--muted)]">Rating</dt><dd className="font-medium text-[var(--ink)]">{Number(product.averageRating ?? product.rating ?? 0).toFixed(1)}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-[var(--muted)]">Rating</dt><dd className="font-medium text-[var(--ink)]">{Number(product.ratingAvg ?? product.averageRating ?? product.rating ?? 0).toFixed(1)}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-[var(--muted)]">File type</dt><dd className="font-medium text-[var(--ink)] uppercase">{product.fileType || "—"}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-[var(--muted)]">File size</dt><dd className="font-medium text-[var(--ink)]">{typeof product.fileSize === "number" ? formatBytes(product.fileSize) : (product.fileSize || "—")}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-[var(--muted)]">Created</dt><dd className="font-medium text-[var(--ink)]">{formatDate(product.createdAt)}</dd></div>

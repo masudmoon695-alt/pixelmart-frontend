@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Star, Loader2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ function normalizeReviews(data) {
 }
 
 export function ProductReviews({ productId, sellerId, initialReviews = [] }) {
+  const pathname = usePathname();
   const { user, role, isAuthenticated } = useAuth();
   const [reviews, setReviews] = useState(initialReviews);
   const [loading, setLoading] = useState(false);
@@ -34,7 +36,10 @@ export function ProductReviews({ productId, sellerId, initialReviews = [] }) {
 
   const myReview = useMemo(() => {
     if (!user?.id) return null;
-    return reviews.find((r) => (r.user?._id || r.user?.id || r.userId) === user.id) || null;
+    return reviews.find((r) => {
+      const reviewer = r.user || r.buyer;
+      return reviewer && (reviewer._id || reviewer.id) === user.id;
+    }) || null;
   }, [reviews, user?.id]);
 
   const isOwner = user?.id && sellerId && user.id === sellerId;
@@ -166,7 +171,7 @@ export function ProductReviews({ productId, sellerId, initialReviews = [] }) {
 
       {!isAuthenticated && (
         <div className="mb-6 rounded-[10px] border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-sm text-[var(--muted)]">
-          <a href={`/login?callbackUrl=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname : "/")}`} className="text-[var(--primary)] font-semibold hover:underline">Log in</a> to review products you&apos;ve purchased.
+          <a href={`/login?callbackUrl=${encodeURIComponent(pathname || "/")}`} className="text-[var(--primary)] font-semibold hover:underline">Log in</a> to review products you&apos;ve purchased.
         </div>
       )}
 
@@ -176,11 +181,12 @@ export function ProductReviews({ productId, sellerId, initialReviews = [] }) {
         <EmptyState title="No reviews yet" description="Be the first to share your experience after purchasing this product." className="py-10" />
       ) : (
         <div className="space-y-5">
-          {reviews.map((r) => {
+        {reviews.map((r) => {
             const rid = r._id || r.id;
-            const name = r.user?.name || r.reviewerName || "Customer";
-            const avatar = r.user?.image || r.avatar;
-            const isMine = user?.id && (r.user?._id || r.user?.id || r.userId) === user.id;
+            const reviewer = r.user || r.buyer;
+            const name = reviewer?.name || r.reviewerName || "Customer";
+            const avatar = reviewer?.image || r.avatar;
+            const isMine = user?.id && ((reviewer?._id || reviewer?.id || r.userId) === user.id);
             const isEditing = editingId === rid;
             return (
               <div key={rid} className="border-b border-[var(--border)] pb-5 last:border-b-0 last:pb-0">

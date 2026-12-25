@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ShoppingBag, Star, ArrowUpRight } from "lucide-react";
-import { formatCents } from "@/lib/format";
+import { formatCents, formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/hooks/useCart";
 import { toast } from "sonner";
@@ -17,12 +17,16 @@ export function ProductCard({ product, className }) {
   const thumbnail = product.thumbnail || product.thumbnailUrl || product.image || "";
   const category = product.category?.name || product.categoryName || product.category || "Digital asset";
   const categoryLabel = typeof category === "object" ? category?.name || "Digital asset" : category;
+  const sellerId = product.seller?._id || product.sellerId || product.creatorId || null;
   const sellerName = product.seller?.name || product.sellerName || product.creatorName || "Creator";
   const price = product.discountPrice ?? product.price ?? 0;
   const originalPrice = product.price ?? 0;
   const hasDiscount = product.discountPrice != null && Number(product.discountPrice) < Number(product.price);
-  const rating = Number(product.averageRating ?? product.rating ?? 0);
-  const ratingCount = Number(product.reviewCount ?? product.ratingsCount ?? 0);
+  const rating = Number(product.ratingAvg ?? product.averageRating ?? product.rating ?? 0);
+  const ratingCount = Number(product.ratingCount ?? product.reviewCount ?? product.ratingsCount ?? 0);
+  const fileType = product.fileType || product.type || "";
+  const fileSize = product.fileSize ?? product.size ?? null;
+  const fileInfo = [fileType, fileSize ? formatBytes(fileSize) : ""].filter(Boolean).join(" · ");
   const inCart = hasItem(id);
 
   const handleAdd = (e) => {
@@ -66,13 +70,21 @@ export function ProductCard({ product, className }) {
       </Link>
 
       <div className="p-4 sm:p-5 flex flex-col flex-1">
-        <p className="eyebrow text-[11px] mb-2 truncate">{categoryLabel}</p>
+        <p className="eyebrow text-[11px] mb-2 truncate">
+          {categoryLabel}{fileInfo ? ` · ${fileInfo}` : ""}
+        </p>
         <Link href={`/products/${slug}`} className="block">
           <h3 className="heading-card text-[17px] leading-snug line-clamp-2 min-h-[2.6em] group-hover:text-[var(--primary)] transition-colors">
             {title}
           </h3>
         </Link>
-        <p className="text-sm text-[var(--muted)] mt-2 truncate">by {sellerName}</p>
+        <p className="text-sm text-[var(--muted)] mt-2 truncate">
+          {sellerId ? (
+            <Link href={`/sellers/${sellerId}`} className="hover:text-[var(--primary)] hover:underline">by {sellerName}</Link>
+          ) : (
+            `by ${sellerName}`
+          )}
+        </p>
 
         <div className="mt-auto pt-4">
           <div className="flex items-end justify-between gap-3">

@@ -28,7 +28,7 @@ export const CATEGORIES_FALLBACK = [
   "Presentations",
 ];
 
-export const FILE_TYPES = ["ZIP", "PDF", "PSD", "FIG", "AI", "SVG", "PNG", "MP4"];
+export const FILE_TYPES = ["ZIP", "PDF"];
 
 export const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },

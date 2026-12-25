@@ -62,8 +62,8 @@ export default async function ProductDetailPage({ params }) {
   const price = product.discountPrice ?? product.price ?? 0;
   const originalPrice = product.price ?? 0;
   const hasDiscount = product.discountPrice != null && Number(product.discountPrice) < Number(product.price);
-  const rating = Number(product.averageRating ?? product.rating ?? 0);
-  const ratingCount = Number(product.reviewCount ?? product.ratingsCount ?? 0);
+  const rating = Number(product.ratingAvg ?? product.averageRating ?? product.rating ?? 0);
+  const ratingCount = Number(product.ratingCount ?? product.reviewCount ?? product.ratingsCount ?? 0);
   const thumbnail = product.thumbnail || product.thumbnailUrl || product.image || "";
   const previews = Array.isArray(product.previewImages) ? product.previewImages : (Array.isArray(product.images) ? product.images : []);
   const allImages = [thumbnail, ...previews].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i);

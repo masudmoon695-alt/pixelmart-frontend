@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Users, Store, Package, ShoppingBag, DollarSign, Star, ArrowRight } from "lucide-react";
+import { Users, Store, Package, ShoppingBag, DollarSign, ArrowRight } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { RoleGuard } from "@/components/shared/role-guard";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -31,6 +31,12 @@ function getList(data, keys = []) {
   for (const k of keys) if (Array.isArray(data[k])) return data[k];
   if (Array.isArray(data.items)) return data.items;
   return [];
+}
+
+function monthLabel(m) {
+  if (m?.label) return m.label;
+  if (m?.month && m?.year) return new Date(m.year, m.month - 1, 1).toLocaleString("en-US", { month: "short" });
+  return m?.name || "";
 }
 
 export default function AdminOverviewPage() {
@@ -62,9 +68,12 @@ function AdminOverview() {
   useEffect(() => { load(); }, []);
 
   const stats = data?.stats || data || {};
-  const revenueSeries = getList(data?.revenueByMonth || data?.monthlyRevenue || data?.revenueSeries, ["revenueByMonth", "monthlyRevenue", "revenueSeries"]);
-  const registrationSeries = getList(data?.registrationsByMonth || data?.monthlyRegistrations || data?.registrationSeries, ["registrationsByMonth", "monthlyRegistrations", "registrationSeries"]);
-  const categorySeries = getList(data?.categoryDistribution || data?.categories || data?.categorySeries, ["categoryDistribution", "categories", "categorySeries"]);
+  const revenueSeries = getList(data?.revenueByMonth || data?.monthlyRevenue || data?.revenueSeries, ["revenueByMonth", "monthlyRevenue", "revenueSeries"])
+    .map((m) => ({ label: monthLabel(m), revenue: m.revenue ?? m.total ?? m.value ?? 0, orders: m.orders ?? 0 }));
+  const registrationSeries = getList(data?.registrationsByMonth || data?.monthlyRegistrations || data?.registrationSeries, ["registrationsByMonth", "monthlyRegistrations", "registrationSeries"])
+    .map((m) => ({ label: monthLabel(m), users: m.users ?? m.count ?? m.value ?? 0 }));
+  const categorySeries = getList(data?.categoryDistribution || data?.categories || data?.categorySeries, ["categoryDistribution", "categories", "categorySeries"])
+    .map((c) => ({ label: c.categoryName || c.category || c.name || c.label || "Unknown", count: c.count ?? c.products ?? c.value ?? 0, sales: c.sales ?? 0 }));
   const recentOrders = getList(data?.recentOrders || data?.orders, ["recentOrders", "orders"]).slice(0, 5);
 
   return (
@@ -78,13 +87,15 @@ function AdminOverview() {
         <ErrorState message={error} onRetry={load} />
       ) : (
         <div className="space-y-6">
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <StatCard label="Users" value={stats.users?.total ?? stats.totalUsers ?? 0} icon={Users} />
+            <StatCard label="Buyers" value={stats.users?.buyer ?? stats.totalBuyers ?? 0} icon={Users} />
             <StatCard label="Sellers" value={stats.users?.seller ?? stats.totalSellers ?? 0} icon={Store} />
+            <StatCard label="Pending applications" value={stats.pendingApplications ?? stats.pendingSellers ?? 0} icon={Store} />
             <StatCard label="Products" value={stats.products?.total ?? stats.totalProducts ?? 0} icon={Package} />
             <StatCard label="Orders" value={stats.orders?.total ?? stats.totalOrders ?? 0} icon={ShoppingBag} />
+            <StatCard label="Paid orders" value={stats.orders?.paid ?? stats.totalPaidOrders ?? 0} icon={ShoppingBag} />
             <StatCard label="Revenue" value={formatCents(stats.grossRevenue ?? stats.revenue ?? stats.totalRevenue ?? 0)} icon={DollarSign} />
-            <StatCard label="Reviews" value={stats.reviews ?? stats.totalReviews ?? 0} icon={Star} />
           </div>
 
           <div className="grid lg:grid-cols-2 gap-4">
@@ -147,11 +158,11 @@ function AdminOverview() {
                       <div key={id} className="px-5 py-3 flex items-center justify-between gap-4">
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-[var(--ink)]">#{String(id).slice(-8).toUpperCase()}</p>
-                          <p className="text-xs text-[var(--muted)]">{formatDate(o.createdAt || o.date)}</p>
+                          <p className="text-xs text-[var(--muted)]">{o.buyerEmail || o.buyerName || formatDate(o.createdAt || o.date)}</p>
                         </div>
                         <div className="flex items-center gap-3">
                           <span className="text-sm font-medium text-[var(--ink)]">{formatCents(o.total ?? o.amount ?? 0)}</span>
-                          <StatusBadge status={o.paymentStatus || o.status || "pending"} />
+                          <StatusBadge status={o.payment?.status || o.orderStatus || o.paymentStatus || "pending"} />
                         </div>
                       </div>
                     );

@@ -62,6 +62,7 @@ function BuyerOverview() {
 
   const stats = data?.stats || data || {};
   const recent = getList(data?.recentOrders || data?.orders || data?.recentPurchases, "orders");
+  const downloads = getList(data?.recentDownloads || data?.downloads, "recentDownloads");
 
   return (
     <DashboardShell title="Overview" description="Track your purchases, downloads, and reviews.">
@@ -112,6 +113,49 @@ function BuyerOverview() {
                           <td><StatusBadge status={o.paymentStatus || "pending"} /></td>
                           <td><StatusBadge status={o.orderStatus || o.status || "pending"} /></td>
                           <td><Link href={`/dashboard/buyer/purchases/${id}`} className="text-sm font-medium text-[var(--primary)] hover:underline">Details</Link></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </DashboardPanel>
+
+          <DashboardPanel
+            title="Recent downloads"
+            description="Products you have downloaded."
+            actions={<Link href="/dashboard/buyer/purchases" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)] hover:text-[var(--primary-dark)]">View all <ArrowRight size={14} /></Link>}
+          >
+            {downloads.length === 0 ? (
+              <EmptyState title="No downloads yet" description="Downloaded products will appear here." className="border-0 rounded-none" />
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Last downloaded</th>
+                      <th>Order</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {downloads.map((d) => {
+                      const orderId = d.orderId || d._id;
+                      return (
+                        <tr key={`${d.productId || d._id}-${d.lastDownloadedAt}`}>
+                          <td className="font-medium text-[var(--ink)]">
+                            <div className="flex items-center gap-3">
+                              {d.thumbnail ? <img src={d.thumbnail} alt="" className="h-10 w-10 rounded-lg object-cover" /> : null}
+                              <span className="line-clamp-1">{d.name || "Product"}</span>
+                            </div>
+                          </td>
+                          <td className="text-[var(--muted)]">{formatDate(d.lastDownloadedAt)}</td>
+                          <td className="text-[var(--muted)]">{orderId ? `#${String(orderId).slice(-8).toUpperCase()}` : "—"}</td>
+                          <td className="text-right">
+                            <Link href={`/dashboard/buyer/purchases/${orderId}`} className="text-sm font-medium text-[var(--primary)] hover:underline">Open</Link>
+                          </td>
                         </tr>
                       );
                     })}

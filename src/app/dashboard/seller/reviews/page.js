@@ -80,8 +80,9 @@ function SellerReviews() {
                 <div key={id} className="p-5">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                     <div>
-                      <p className="font-semibold text-[var(--ink)]">{r.product?.name || r.productName || "Product"}</p>
-                      <p className="text-sm text-[var(--muted)] mt-0.5">by {r.user?.name || r.reviewerName || "Customer"} · {formatDate(r.createdAt)}</p>
+const reviewer = r.user || r.buyer;
+                      <p className="text-sm font-semibold text-[var(--ink)]">{r.product?.name || r.productName || "Product"}</p>
+                      <p className="text-sm text-[var(--muted)] mt-0.5">by {reviewer?.name || r.reviewerName || "Customer"} · {formatDate(r.createdAt)}</p>
                     </div>
                     <Rating value={r.rating || 0} showValue={false} />
                   </div>

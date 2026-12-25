@@ -6,8 +6,8 @@ This repository contains the **Next.js frontend (client)** only. The backend is 
 
 ## Live URL
 
-- Frontend: (add your deployed Vercel URL)
-- Backend API: (add your deployed API URL)
+- Frontend: https://pixelmart-frontend-drab.vercel.app/
+- Backend API: https://pixelmart-backend.vercel.app/
 
 ## Key Features
 

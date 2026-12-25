@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useCart } from "@/hooks/useCart";
 import { PaymentStatus } from "@/components/shared/payment-status";
+import { formatCents, formatDate } from "@/lib/format";
+import { Download } from "lucide-react";
 
 export default function PaymentSuccessPage() {
   const searchParams = useSearchParams();
@@ -16,7 +18,9 @@ export default function PaymentSuccessPage() {
   const sessionId = searchParams.get("session_id");
   const [status, setStatus] = useState("loading"); // loading | paid | pending | failed
   const [message, setMessage] = useState("");
+  const [order, setOrder] = useState(null);
   const [orderId, setOrderId] = useState(null);
+  const [downloading, setDownloading] = useState(null);
 
   useEffect(() => {
     let mounted = true;
@@ -33,6 +37,7 @@ export default function PaymentSuccessPage() {
         const pending = data?.status === "pending" || data?.paymentStatus === "pending";
         if (!mounted) return;
         setOrderId(data?.orderId || data?.order?._id || data?.id || null);
+        setOrder(data);
         if (paid) {
           setStatus("paid");
           clearCart();
@@ -52,6 +57,21 @@ export default function PaymentSuccessPage() {
     verify();
     return () => { mounted = false; };
   }, [sessionId, clearCart]);
+
+  const download = async (productId) => {
+    setDownloading(productId);
+    try {
+      const res = await api.get(`/downloads/${productId}`, { auth: true });
+      const data = res?.data ?? res;
+      const url = data?.url || data?.downloadUrl || data?.signedUrl;
+      if (!url) throw new Error("No download URL returned.");
+      window.location.assign(url);
+    } catch (e) {
+      setMessage(e?.message || "Could not start the download.");
+    } finally {
+      setDownloading(null);
+    }
+  };
 
   return (
     <Container>
@@ -75,6 +95,63 @@ export default function PaymentSuccessPage() {
             </>
           }
         />
+      )}
+      {status === "paid" && order && (
+        <div className="mt-6 surface-card p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-semibold text-[var(--ink)]">Order {String(order._id || order.id || orderId || "").slice(-8).toUpperCase()}</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                Placed {formatDate(order.paidAt || order.createdAt)} · {formatCents(order.total)} ·{" "}
+                <span className="font-medium text-[var(--ink)]">{order.payment?.status || order.orderStatus || "paid"}</span>
+              </p>
+            </div>
+            <Link href={`/dashboard/buyer/purchases/${order._id || order.id || orderId}`} className="inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-white px-4 h-10 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--surface-tint)] transition-colors">
+              Open order
+            </Link>
+          </div>
+
+          <div className="mt-5 overflow-x-auto rounded-[var(--radius-control)] border border-[var(--border)]">
+            <table className="data-table w-full min-w-[720px]">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Seller</th>
+                  <th className="text-right">Qty</th>
+                  <th className="text-right">Paid</th>
+                  <th className="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(order.items || []).map((item, index) => (
+                  <tr key={`${item.productId || item._id || index}`}>
+                    <td>
+                      <div className="flex items-center gap-3">
+                        {item.thumbnail ? <img src={item.thumbnail} alt="" className="h-12 w-12 rounded-lg object-cover" /> : null}
+                        <span className="font-medium text-[var(--ink)]">{item.name}</span>
+                      </div>
+                    </td>
+                    <td className="text-[var(--muted)]">{item.sellerName || "Seller"}</td>
+                    <td className="text-right">{item.quantity ?? 1}</td>
+                    <td className="text-right font-medium">{formatCents(item.paidPrice ?? order.total)}</td>
+                    <td className="text-right">
+                      <button
+                        type="button"
+                        onClick={() => download(item.productId)}
+                        disabled={downloading === item.productId}
+                        className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border)] px-3 h-9 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--surface-tint)] disabled:opacity-60"
+                      >
+                        <Download size={15} />
+                        {downloading === item.productId ? "Preparing..." : "Download"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {message ? <p className="mt-3 text-sm text-[var(--destructive)]">{message}</p> : null}
+        </div>
       )}
       {status === "pending" && (
         <PaymentStatus

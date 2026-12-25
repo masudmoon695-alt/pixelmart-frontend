@@ -102,13 +102,13 @@ function SellerEarnings() {
                       const orderId = r.order?._id || r.orderId || r.order;
                       return (
                         <tr key={id}>
-                          <td className="text-[var(--muted)]">{formatDate(r.createdAt || r.date)}</td>
+                          <td className="text-[var(--muted)]">{formatDate(r.paidAt || r.createdAt || r.date)}</td>
                           <td className="font-medium text-[var(--ink)]">{orderId ? `#${String(orderId).slice(-8).toUpperCase()}` : "—"}</td>
                           <td className="text-[var(--muted)]">{r.product?.name || r.productName || "—"}</td>
                           <td>{formatCents(r.gross ?? r.amount ?? r.total ?? 0)}</td>
                           <td>{formatCents(r.commission ?? r.platformFee ?? 0)}</td>
                           <td className="font-medium text-[var(--ink)]">{formatCents(r.net ?? r.netAmount ?? 0)}</td>
-                          <td><StatusBadge status={r.status || r.paymentStatus || "paid"} /></td>
+                          <td><StatusBadge status={r.status || r.orderStatus || r.paymentStatus || "paid"} /></td>
                         </tr>
                       );
                     })}

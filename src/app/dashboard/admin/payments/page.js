@@ -12,6 +12,7 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
 
 function getList(data) {
   if (!data) return [];
@@ -35,6 +36,7 @@ function AdminPayments() {
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
+  const [detail, setDetail] = useState(null);
 
   const load = async () => {
     setLoading(true);
@@ -66,8 +68,8 @@ function AdminPayments() {
                 <option value="pending">Pending</option>
                 <option value="paid">Paid</option>
                 <option value="failed">Failed</option>
-                <option value="refunded">Refunded</option>
                 <option value="cancelled">Cancelled</option>
+                <option value="expired">Expired</option>
               </Select>
               <Button variant="outline" onClick={load}>Filter</Button>
               </>}
@@ -91,22 +93,23 @@ function AdminPayments() {
               <tbody>
                 {payments.map((p) => {
                   const id = p._id || p.id;
-                  const tx = p.transactionId || p.paymentIntentId || p.sessionId || p.stripeSessionId || id;
-                  const orderId = p.order?._id || p.orderId || p.order;
-                  const buyer = p.buyer?.email || p.user?.email || p.email || "—";
+                  const tx = p.payment?.transactionId || p.payment?.sessionId || p.transactionId || p.id || id;
+                  const orderId = p.orderId || p.order?._id || p.order;
+                  const buyer = p.buyerEmail || p.buyer?.email || p.user?.email || p.email || "—";
                   return (
                     <tr key={id}>
                       <td className="font-medium text-[var(--ink)]">
                         <div className="min-w-[180px]">
                           <p className="line-clamp-1" title={String(tx)}>{String(tx)}</p>
-                          {p.provider && <p className="text-xs text-[var(--muted)] mt-0.5 capitalize">{p.provider}</p>}
+                          {p.payment?.provider && <p className="text-xs text-[var(--muted)] mt-0.5 capitalize">{p.payment.provider}</p>}
                         </div>
+                        <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setDetail(p)}>Details</Button>
                       </td>
                       <td className="text-[var(--muted)]">{orderId ? `#${String(orderId).slice(-8).toUpperCase()}` : "—"}</td>
                       <td className="text-[var(--muted)]">{buyer}</td>
-                      <td className="font-medium">{formatCents(p.amount ?? p.total ?? 0)}</td>
-                      <td><StatusBadge status={p.status || p.paymentStatus || "pending"} /></td>
-                      <td className="text-[var(--muted)]">{formatDate(p.createdAt || p.date)}</td>
+                      <td className="font-medium">{formatCents(p.total ?? p.amount ?? 0)}</td>
+                      <td><StatusBadge status={p.payment?.status || p.orderStatus || "pending"} /></td>
+                      <td className="text-[var(--muted)]">{formatDate(p.createdAt || p.paidAt || p.date)}</td>
                     </tr>
                   );
                 })}
@@ -115,6 +118,47 @@ function AdminPayments() {
           </div>
         )}
       </DashboardPanel>
+
+      <Modal
+        open={!!detail}
+        onClose={() => setDetail(null)}
+        title={`Payment ${detail ? (detail.payment?.transactionId || detail.payment?.sessionId || "record") : ""}`}
+        description="Validation details for this payment."
+      >
+        {detail ? (
+          <div className="space-y-4 text-sm">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Buyer</p>
+                <p className="font-medium">{detail.buyerEmail || "—"}</p>
+                <p className="text-xs text-[var(--muted)]">User: {String(detail.buyerId || "—").slice(-8).toUpperCase()}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Order</p>
+                <p>ID: {detail.orderId ? `#${String(detail.orderId).slice(-8).toUpperCase()}` : "—"}</p>
+                <p>Order status: <StatusBadge status={detail.orderStatus || "pending"} /></p>
+                <p>Items: {detail.itemsCount ?? "—"}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Amount</p>
+                <p>Total: {formatCents(detail.total ?? detail.amount ?? 0)} {detail.currency || "USD"}</p>
+                <p>Payment status: <StatusBadge status={detail.payment?.status || detail.orderStatus || "pending"} /></p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Payment metadata</p>
+                <p>Provider: {detail.payment?.provider || "—"}</p>
+                <p>Transaction: {detail.payment?.transactionId || "—"}</p>
+                <p>Session: {detail.payment?.sessionId || "—"}</p>
+                <p>Created: {formatDate(detail.createdAt || detail.date)}</p>
+                <p>Paid: {formatDate(detail.paidAt || detail.payment?.paidAt)}</p>
+              </div>
+            </div>
+            <p className="text-xs text-[var(--muted)]">
+              {detail.payment?.lastError ? `Last error: ${detail.payment.lastError}` : "No manual payment status changes are allowed."}
+            </p>
+          </div>
+        ) : null}
+      </Modal>
     </DashboardShell>
   );
 }

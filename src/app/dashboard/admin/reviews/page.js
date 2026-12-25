@@ -84,8 +84,9 @@ function AdminReviews() {
           <EmptyState title="No reviews found" description="Product reviews will appear here." className="border-0 rounded-none" />
         ) : (
           <div className="divide-y divide-[var(--border)]">
-            {reviews.map((r) => {
+{reviews.map((r) => {
               const id = r._id || r.id;
+              const reviewer = r.user || r.buyer;
               return (
                 <div key={id} className="p-5 flex flex-col sm:flex-row sm:items-start gap-4">
                   <div className="flex-1 min-w-0">
@@ -94,7 +95,7 @@ function AdminReviews() {
                       <Rating value={r.rating || 0} showValue={false} size={13} />
                       <span className="text-xs text-[var(--muted)]">{formatDate(r.createdAt)}</span>
                     </div>
-                    <p className="text-sm text-[var(--muted)] mt-1">by {r.user?.name || r.reviewerName || "User"} {r.user?.email ? `(${r.user.email})` : ""}</p>
+                    <p className="text-sm text-[var(--muted)] mt-1">by {reviewer?.name || r.reviewerName || "User"} {reviewer?.email ? `(${reviewer.email})` : ""}</p>
                     <p className="mt-2 text-sm text-[var(--muted)] leading-7">{r.comment || r.text || r.review}</p>
                   </div>
                   <div className="shrink-0">

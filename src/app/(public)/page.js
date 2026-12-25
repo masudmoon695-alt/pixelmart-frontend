@@ -282,7 +282,8 @@ export default async function HomePage() {
           {reviewList.length > 0 ? (
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
               {reviewList.map((r, i) => {
-                const name = r.user?.name || r.reviewerName || r.name || "Customer";
+                const reviewer = r.user || r.buyer;
+                const name = reviewer?.name || r.reviewerName || r.name || "Customer";
                 const comment = r.comment || r.review || r.text || "";
                 const rating = r.rating || 5;
                 const productName = r.product?.name || r.productName || "Product";
@@ -292,7 +293,7 @@ export default async function HomePage() {
                       <Rating value={rating} showValue={false} />
                       <p className="mt-4 text-sm text-[var(--muted)] leading-7 flex-1">&ldquo;{comment}&rdquo;</p>
                       <div className="mt-5 pt-4 border-t border-[var(--border-soft)] flex items-center gap-3">
-                        <Avatar src={r.user?.image || r.avatar} name={name} size="sm" />
+                        <Avatar src={reviewer?.image || r.avatar} name={name} size="sm" />
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-[var(--ink)] truncate">{name}</p>
                           <p className="text-xs text-[var(--muted)] truncate">on {productName}</p>

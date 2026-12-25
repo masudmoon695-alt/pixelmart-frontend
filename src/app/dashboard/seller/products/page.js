@@ -101,7 +101,7 @@ function SellerProducts() {
                   const name = p.name || p.title || "Untitled";
                   const category = p.category?.name || p.categoryName || p.category || "—";
                   const sales = p.salesCount ?? p.totalSales ?? 0;
-                  const rating = p.averageRating ?? p.rating ?? 0;
+                  const rating = p.ratingAvg ?? p.averageRating ?? p.rating ?? 0;
                   return (
                     <tr key={id}>
                       <td>

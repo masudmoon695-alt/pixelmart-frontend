@@ -17,8 +17,25 @@ export function ExploreFilters({ categories = [] }) {
 
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "");
-  const [minPrice, setMinPrice] = useState(searchParams.get("minPrice") || "");
-  const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") || "");
+
+  const toCents = (value) => {
+    const raw = String(value ?? "").trim();
+    if (!raw) return "";
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0) return "";
+    return String(Math.round(n * 100));
+  };
+
+  const fromCents = (value) => {
+    const raw = String(value ?? "").trim();
+    if (!raw) return "";
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0) return "";
+    return String(n / 100);
+  };
+
+  const [minPriceInput, setMinPriceInput] = useState(fromCents(searchParams.get("minPrice")));
+  const [maxPriceInput, setMaxPriceInput] = useState(fromCents(searchParams.get("maxPrice")));
   const [rating, setRating] = useState(searchParams.get("rating") || "");
   const [fileType, setFileType] = useState(searchParams.get("fileType") || "");
   const [sort, setSort] = useState(searchParams.get("sort") || "newest");
@@ -27,8 +44,8 @@ export function ExploreFilters({ categories = [] }) {
   useEffect(() => {
     setSearch(searchParams.get("search") || "");
     setCategory(searchParams.get("category") || "");
-    setMinPrice(searchParams.get("minPrice") || "");
-    setMaxPrice(searchParams.get("maxPrice") || "");
+    setMinPriceInput(fromCents(searchParams.get("minPrice")));
+    setMaxPriceInput(fromCents(searchParams.get("maxPrice")));
     setRating(searchParams.get("rating") || "");
     setFileType(searchParams.get("fileType") || "");
     setSort(searchParams.get("sort") || "newest");
@@ -36,7 +53,16 @@ export function ExploreFilters({ categories = [] }) {
 
   const apply = (overrides = {}, opts = { resetPage: true }) => {
     const params = new URLSearchParams(searchParams.toString());
-    const next = { search, category, minPrice, maxPrice, rating, fileType, sort, ...overrides };
+    const next = {
+      search,
+      category,
+      minPrice: toCents(minPriceInput),
+      maxPrice: toCents(maxPriceInput),
+      rating,
+      fileType,
+      sort,
+      ...overrides,
+    };
     Object.entries(next).forEach(([k, v]) => {
       const val = String(v ?? "").trim();
       if (val) params.set(k, val);
@@ -98,11 +124,11 @@ export function ExploreFilters({ categories = [] }) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="field-label" htmlFor="minPrice">Min price</label>
-          <Input id="minPrice" type="number" min="0" inputMode="numeric" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} onBlur={() => apply({ minPrice })} placeholder="0" />
+          <Input id="minPrice" type="number" min="0" step="0.01" inputMode="decimal" value={minPriceInput} onChange={(e) => setMinPriceInput(e.target.value)} onBlur={() => apply()} placeholder="0" />
         </div>
         <div>
           <label className="field-label" htmlFor="maxPrice">Max price</label>
-          <Input id="maxPrice" type="number" min="0" inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} onBlur={() => apply({ maxPrice })} placeholder="Any" />
+          <Input id="maxPrice" type="number" min="0" step="0.01" inputMode="decimal" value={maxPriceInput} onChange={(e) => setMaxPriceInput(e.target.value)} onBlur={() => apply()} placeholder="Any" />
         </div>
       </div>
 
@@ -157,7 +183,7 @@ export function ExploreFilters({ categories = [] }) {
               <button onClick={() => setMobileOpen(false)} className="h-9 w-9 inline-flex items-center justify-center rounded-[var(--radius-control)] hover:bg-[var(--surface-alt)]" aria-label="Close filters"><X size={18} /></button>
             </div>
             {controls}
-            <Button className="w-full mt-4" onClick={() => setMobileOpen(false)}>Show results</Button>
+            <Button className="w-full mt-4" onClick={() => { apply(); setMobileOpen(false); }}>Show results</Button>
           </div>
         </div>
       )}

@@ -33,9 +33,10 @@ export function AiRecommendations() {
     try {
       const res = await api.post("/ai/recommendations", { prompt: q, query: q, need: q });
       const data = res?.data ?? res;
-      const list = getList(data);
+const list = getList(data);
       setResults(list);
-      if (data?.fallback || data?.notice) setNotice(data.fallback || data.notice);
+      if (data?.fallback) setNotice("Showing popular products as a fallback for this request.");
+      else if (data?.notice) setNotice(data.notice);
       if (list.length === 0) setNotice((n) => n || "No matching products were found. Try describing your need differently.");
     } catch (err) {
       setError(err?.message || "Could not get recommendations.");

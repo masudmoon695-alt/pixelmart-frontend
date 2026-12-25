@@ -70,23 +70,23 @@ function SellerSales() {
                 </tr>
               </thead>
               <tbody>
-                {sales.map((s, i) => {
-                  const id = s._id || s.id || i;
+{sales.map((s, i) => {
+                  const id = s.orderId || s._id || s.id || i;
                   const product = s.product?.name || s.productName || (s.items?.[0]?.name) || "Product";
                   const qty = s.quantity ?? s.qty ?? 1;
-                  const gross = s.gross ?? s.total ?? s.amount ?? 0;
+                  const gross = s.gross ?? s.paidPrice ?? s.total ?? s.amount ?? 0;
                   const commission = s.commission ?? s.platformFee ?? 0;
-                  const net = s.net ?? s.sellerEarning ?? (Number(gross) - Number(commission));
+                  const net = s.sellerNet ?? s.net ?? s.sellerEarning ?? (Number(gross) - Number(commission));
                   return (
                     <tr key={id}>
                       <td className="font-medium text-[var(--ink)]">#{String(id).slice(-8).toUpperCase()}</td>
                       <td className="max-w-[220px]"><span className="line-clamp-1">{product}</span></td>
-                      <td className="text-[var(--muted)]">{formatDate(s.createdAt || s.date)}</td>
+                      <td className="text-[var(--muted)]">{formatDate(s.paidAt || s.createdAt || s.date)}</td>
                       <td>{qty}</td>
                       <td>{formatCents(gross)}</td>
                       <td className="text-[var(--muted)]">{formatCents(commission)}</td>
                       <td className="font-medium">{formatCents(net)}</td>
-                      <td><StatusBadge status={s.status || s.paymentStatus || "paid"} /></td>
+                      <td><StatusBadge status={s.status || s.paymentStatus || s.orderStatus || "paid"} /></td>
                     </tr>
                   );
                 })}

@@ -60,7 +60,9 @@ function PurchaseDetail() {
   };
 
   const items = order?.items || order?.products || [];
-  const isPaid = (order?.paymentStatus || order?.status) === "paid" || (order?.paymentStatus || order?.status) === "completed";
+  const paymentStatus = order?.payment?.status || order?.paymentStatus || order?.status;
+  const orderStatus = order?.orderStatus || order?.status;
+  const isPaid = paymentStatus === "paid" || orderStatus === "completed";
 
   return (
     <DashboardShell title="Order details" description="View your order and download purchased products.">
@@ -84,8 +86,8 @@ function PurchaseDetail() {
                 <p className="mt-2 text-sm text-[var(--muted)]">Placed on {formatDate(order.createdAt || order.date)}</p>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                <StatusBadge status={order.paymentStatus || "pending"} />
-                <StatusBadge status={order.orderStatus || order.status || "pending"} />
+                <StatusBadge status={paymentStatus || "pending"} />
+                <StatusBadge status={orderStatus || "pending"} />
               </div>
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-3 text-sm border-t border-[var(--border)] pt-5">
@@ -99,7 +101,7 @@ function PurchaseDetail() {
               </div>
               <div>
                 <p className="text-[var(--muted)]">Payment</p>
-                <p className="font-semibold text-[var(--ink)] mt-1 capitalize">{order.paymentStatus || "pending"}</p>
+                <p className="font-semibold text-[var(--ink)] mt-1 capitalize">{paymentStatus || "pending"}</p>
               </div>
             </div>
           </div>
@@ -122,7 +124,13 @@ function PurchaseDetail() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-[var(--ink)] truncate">{name}</p>
-                        <p className="text-sm text-[var(--muted)]">{formatCents(price)}</p>
+                        <p className="text-sm text-[var(--muted)]">
+                          {item.sellerName ? `Sold by ${item.sellerName}` : "Seller"} · Qty {item.quantity ?? 1}
+                        </p>
+                        <p className="text-sm text-[var(--muted)]">
+                          {formatCents(item.paidPrice ?? price)} paid
+                          {item.unitPrice && item.unitPrice !== item.paidPrice ? ` · ${formatCents(item.unitPrice)} list` : ""}
+                        </p>
                       </div>
                       {isPaid && downloadId && (
                         <Button
