@@ -1,17 +1,34 @@
 # 🛍️ PixelMart
 
-**A multi-vendor marketplace for digital products.** Creators sell templates, UI kits, source code, graphics and e-books; customers discover, buy and securely download them.
+**Discover, buy and sell digital products in one place.** PixelMart is a multi-vendor marketplace for website templates, UI kits, source code, graphics, illustrations, e-books and slide decks.
 
-🔗 **[Live Site](https://pixelmart-frontend-drab.vercel.app)** · [Client Repo](https://github.com/masudmoon695-alt/pixelmart-frontend) · [Server Repo](https://github.com/masudmoon695-alt/pixelmart-backend) · [API](https://pixelmart-backend-tau.vercel.app)
+## 🌐 Live demo
 
----
+### 👉 [https://pixelmart-frontend-drab.vercel.app/](https://pixelmart-frontend-drab.vercel.app/)
 
-<<<<<<< HEAD
-- Frontend: https://pixelmart-frontend-drab.vercel.app/
-- Backend API: https://pixelmart-backend.vercel.app/
-=======
+| Resource | Link |
+|---|---|
+| Live website | https://pixelmart-frontend-drab.vercel.app/ |
+| API | https://pixelmart-backend-tau.vercel.app |
+| Client repository | https://github.com/masudmoon695-alt/pixelmart-frontend |
+| Server repository | https://github.com/masudmoon695-alt/pixelmart-backend |
+
+## 🎯 Purpose
+
+Independent creators need a simple, trustworthy place to sell their work, and customers need a safe way to buy and download it. PixelMart connects the two, with admin approval to control product quality.
+
+## 📑 Contents
+- Key features
+- Built with
+- Run locally
+- How it connects
+- Pages
+- How it works
+- Security
+- Deployment
+- Troubleshooting
+
 ## ✨ Key features
->>>>>>> d8d4cd335420c3c18e93064eb05110011b9c04c8
 
 **Shoppers**
 - Search, filter, sort and paginate products, all processed on the server
